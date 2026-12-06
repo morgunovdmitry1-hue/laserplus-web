@@ -172,7 +172,8 @@ const fullTitle =
           if (!document.hidden) setTimeout(failsafe, 300);
         });
 
-        // SVG Wave Draw animation
+        // SVG Wave Draw animation — при «Уменьшении движения» волны просто нарисованы
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         document.querySelectorAll('.hero-waves path, .cta-waves path').forEach(function (path) {
           var len = path.getTotalLength();
           path.style.strokeDasharray = len;

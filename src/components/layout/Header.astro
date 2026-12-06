@@ -70,7 +70,7 @@ const pathname = Astro.url.pathname;
 </header>
 
 <!-- Mobile Menu -->
-<div id="mobile-menu" class="mobile-menu" aria-hidden="true">
+<div id="mobile-menu" class="mobile-menu" aria-hidden="true" inert>
   <nav aria-label="Мобильная навигация">
     <ul>
       {
@@ -142,24 +142,110 @@ const pathname = Astro.url.pathname;
   const btn = document.getElementById('burger-btn');
   const menu = document.getElementById('mobile-menu');
 
-  btn?.addEventListener('click', () => {
-    const isOpen = btn.getAttribute('aria-expanded') === 'true';
-    btn.setAttribute('aria-expanded', String(!isOpen));
-    menu?.setAttribute('aria-hidden', String(isOpen));
-    btn.classList.toggle('is-open', !isOpen);
-    menu?.classList.toggle('is-open', !isOpen);
-    document.body.style.overflow = isOpen ? '' : 'hidden';
-  });
+  const isMenuOpen = () => btn?.getAttribute('aria-expanded') === 'true';
+
+  function setMenuOpen(open: boolean) {
+    if (!btn || !menu) return;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+    btn.classList.toggle('is-open', open);
+    menu.setAttribute('aria-hidden', String(!open));
+    // inert: у закрытого меню ссылки не получают фокус с клавиатуры
+    menu.toggleAttribute('inert', !open);
+    menu.classList.toggle('is-open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+
+  btn?.addEventListener('click', () => setMenuOpen(!isMenuOpen()));
 
   menu?.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      btn?.setAttribute('aria-expanded', 'false');
-      menu?.setAttribute('aria-hidden', 'true');
-      btn?.classList.remove('is-open');
-      menu?.classList.remove('is-open');
-      document.body.style.overflow = '';
-    });
+    link.addEventListener('click', () => setMenuOpen(false));
   });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isMenuOpen()) {
+      setMenuOpen(false);
+      btn?.focus();
+    }
+  });
+
+  // ── Закрытие свайпом вправо ──
+  // Меню выезжает справа, туда же его можно смахнуть. Палец ведёт меню 1:1,
+  // при отпускании учитываем скорость: быстрый короткий взмах тоже закрывает.
+  if (menu) {
+    let startX = 0;
+    let startY = 0;
+    let dx = 0;
+    let dragging = false;
+    let decided = false;
+    let samples: { x: number; t: number }[] = [];
+
+    // Где меню остановилось бы по инерции (формула замедления прокрутки iOS)
+    const project = (velocity: number, rate = 0.998) => ((velocity / 1000) * rate) / (1 - rate);
+
+    menu.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' || !isMenuOpen()) return;
+      startX = e.clientX;
+      startY = e.clientY;
+      dx = 0;
+      dragging = false;
+      decided = false;
+      samples = [{ x: e.clientX, t: e.timeStamp }];
+    });
+
+    menu.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse' || !isMenuOpen() || !samples.length) return;
+      const moveX = e.clientX - startX;
+      const moveY = e.clientY - startY;
+      if (!decided) {
+        // Порог 10px, чтобы не перехватывать обычную вертикальную прокрутку
+        if (Math.abs(moveX) < 10 && Math.abs(moveY) < 10) return;
+        decided = true;
+        dragging = moveX > 0 && Math.abs(moveX) > Math.abs(moveY);
+        if (dragging) {
+          menu.setPointerCapture(e.pointerId);
+          menu.classList.add('is-dragging');
+        }
+      }
+      if (!dragging) return;
+      dx = Math.max(0, moveX);
+      menu.style.transform = `translateX(${dx}px)`;
+      samples.push({ x: e.clientX, t: e.timeStamp });
+      if (samples.length > 5) samples.shift();
+    });
+
+    const endDrag = () => {
+      if (!dragging) {
+        samples = [];
+        return;
+      }
+      const first = samples[0];
+      const last = samples[samples.length - 1];
+      const dt = last.t - first.t;
+      const velocity = dt > 0 ? ((last.x - first.x) / dt) * 1000 : 0; // px/s
+      const width = menu.offsetWidth;
+      const shouldClose = dx + project(velocity) > width / 2;
+
+      // Скорость анимации подхватывает скорость пальца, чтобы не было шва
+      const remaining = shouldClose ? width - dx : dx;
+      const ms = Math.min(350, Math.max(160, Math.abs(velocity) > 50 ? (remaining / Math.abs(velocity)) * 1000 : 350));
+      menu.style.transition = `transform ${Math.round(ms)}ms cubic-bezier(0.2, 0.8, 0.2, 1)`;
+      menu.classList.remove('is-dragging');
+      menu.style.transform = '';
+      if (shouldClose) setMenuOpen(false);
+      menu.addEventListener(
+        'transitionend',
+        () => {
+          menu.style.transition = '';
+        },
+        { once: true }
+      );
+      dragging = false;
+      samples = [];
+    };
+    menu.addEventListener('pointerup', endDrag);
+    menu.addEventListener('pointercancel', endDrag);
+  }
 
   // ── Scroll shadow ──
   const header = document.getElementById('site-header');
@@ -367,11 +453,27 @@ const pathname = Astro.url.pathname;
     z-index: 40;
     padding: 2rem var(--container-padding-mobile);
     overflow-y: auto;
+    touch-action: pan-y;
     transform: translateX(100%);
     transition: transform var(--transition-slow);
     border-top: 1px solid var(--color-border);
   }
   .mobile-menu.is-open { transform: translateX(0); }
+  /* Пока меню ведёт палец, анимации нет — только прямое следование */
+  .mobile-menu.is-dragging { transition: none; }
+
+  /* Уменьшение движения: меню проявляется на месте, без выезда; курсор в навигации без скольжения */
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-menu {
+      transform: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 200ms ease, visibility 200ms;
+    }
+    .mobile-menu.is-open { opacity: 1; visibility: visible; }
+    .nav-cursor { transition: opacity 180ms ease; }
+    .burger span { transition: opacity 150ms ease; }
+  }
   .mobile-menu ul { list-style: none; margin: 0; padding: 0; }
   .mobile-nav-link {
     display: block;

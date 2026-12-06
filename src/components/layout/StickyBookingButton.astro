@@ -64,6 +64,14 @@ const href = '/booking/' +
     opacity: 1;
     pointer-events: auto;
   }
+  /* Уменьшение движения: кнопка проявляется на месте, без выезда снизу */
+  @media (prefers-reduced-motion: reduce) {
+    .sticky-booking,
+    .sticky-booking.is-visible {
+      transform: none;
+      transition: opacity 200ms ease;
+    }
+  }
   .sticky-btn {
     display: flex;
     align-items: center;

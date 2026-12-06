@@ -650,7 +650,8 @@ const METRIKA_ID = '52399276';
       transparent 100%
     );
     transform: skewX(-20deg);
-    animation: lp-shine 4.5s ease-in-out infinite;
+    /* Блик проходит дважды, когда кнопка появилась, и затихает — без вечного мигания */
+    animation: lp-shine 4.5s ease-in-out 2;
     pointer-events: none;
   }
   .lp-btn:hover {
