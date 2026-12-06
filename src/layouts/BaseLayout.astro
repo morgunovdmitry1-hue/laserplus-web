@@ -116,6 +116,9 @@ const fullTitle =
 
     <script is:inline>
       (function () {
+        // Safari на iPhone включает :active только при наличии обработчика касаний
+        document.addEventListener('touchstart', function () {}, { passive: true });
+
         // Scroll Reveal
         var revealItems = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
         function reveal(el) {
@@ -129,8 +132,19 @@ const fullTitle =
           return;
         }
 
+        // Что уже в первом экране — показываем сразу, анимация только ниже по странице.
+        revealItems = revealItems.filter(function (el) {
+          if (el.getBoundingClientRect().top < window.innerHeight) {
+            el.classList.add('reveal-instant', 'is-visible');
+            return false;
+          }
+          return true;
+        });
+
+        var observerAlive = false;
         const revealObs = new IntersectionObserver(
           function (entries) {
+            observerAlive = true; // первый вызов приходит сразу по каждому элементу
             entries.forEach(function (e) {
               if (e.isIntersecting) {
                 reveal(e.target);
@@ -144,12 +158,11 @@ const fullTitle =
           revealObs.observe(el);
         });
 
-        // Страховка: если через секунду после загрузки не показалось ничего,
-        // значит наблюдатель молчит (скрытая вкладка при загрузке, вернувшийся
-        // из bfcache документ, экзотический движок) — показываем всё сами.
+        // Страховка: если наблюдатель так и не отозвался (скрытая вкладка при
+        // загрузке, вернувшийся из bfcache документ, экзотический движок) —
+        // показываем всё сами.
         function failsafe() {
-          var shown = document.querySelectorAll('[data-reveal].is-visible').length;
-          if (shown === 0 && revealItems.length > 0) revealItems.forEach(reveal);
+          if (!observerAlive) revealItems.forEach(reveal);
         }
         window.addEventListener('load', function () {
           setTimeout(failsafe, 1000);

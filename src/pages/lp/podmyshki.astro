@@ -46,12 +46,12 @@ const METRIKA_ID = '52399276';
 
       <div class="lp-container lp-hero-inner">
         <div class="lp-hero-copy">
-          <div class="lp-new-badge" data-reveal>Только для новых клиентов</div>
-          <h1 class="lp-h1" data-reveal data-reveal-delay="1">
+          <div class="lp-new-badge">Только для новых клиентов</div>
+          <h1 class="lp-h1">
             3 бесплатных сеанса<br />
             <span class="lp-h1-accent">лазерной эпиляции подмышек</span>
           </h1>
-          <p class="lp-subtitle" data-reveal data-reveal-delay="2">
+          <p class="lp-subtitle">
             Попробуйте лазерную эпиляцию на александритовых Candela GentlePro и DEKA Motus AX или
             диодном IN-MOTION D1. Оставьте заявку, администратор свяжется в течение 10 минут.
           </p>
@@ -70,8 +70,10 @@ const METRIKA_ID = '52399276';
                 name="name"
                 placeholder="Екатерина"
                 autocomplete="given-name"
+                aria-describedby="name-error"
                 required
               />
+              <p class="lp-field-error" id="name-error" hidden></p>
             </div>
             <div class="lp-form-field">
               <label class="lp-label" for="phone">Номер телефона</label>
@@ -82,8 +84,10 @@ const METRIKA_ID = '52399276';
                 name="phone"
                 placeholder="+7 (913) 000-00-00"
                 autocomplete="tel"
+                aria-describedby="phone-error"
                 required
               />
+              <p class="lp-field-error" id="phone-error" hidden></p>
             </div>
             <button class="lp-btn" type="submit" id="submitBtn">
               Получить 3 бесплатных сеанса
@@ -264,16 +268,49 @@ const METRIKA_ID = '52399276';
       const errorMsg = document.getElementById('errorMsg') as HTMLElement;
       let lastSubmission: { contents: string; id: string | undefined } | undefined;
 
+      const nameInput = document.getElementById('name') as HTMLInputElement;
+      const phoneInput = document.getElementById('phone') as HTMLInputElement;
+
+      // Подсказка прямо под полем вместо общей ошибки после отправки
+      const setFieldError = (input: HTMLInputElement, message: string) => {
+        const hint = document.getElementById(`${input.id}-error`) as HTMLElement;
+        hint.textContent = message;
+        hint.hidden = !message;
+        if (message) input.setAttribute('aria-invalid', 'true');
+        else input.removeAttribute('aria-invalid');
+      };
+      const nameError = () => (nameInput.value.trim() ? '' : 'Укажите, как к Вам обращаться');
+      const phoneError = () => {
+        const digits = phoneInput.value.replace(/\D/g, '');
+        if (!digits) return 'Укажите номер телефона';
+        return digits.length < 10 || digits.length > 12 ? 'Проверьте номер: в нём не хватает цифр' : '';
+      };
+      // Пока человек исправляет поле, подсказка снимается, как только данные в порядке.
+      // Новую подсказку во время набора не показываем — только при отправке.
+      nameInput.addEventListener('input', () => {
+        if (nameInput.hasAttribute('aria-invalid') && !nameError()) setFieldError(nameInput, '');
+      });
+      phoneInput.addEventListener('input', () => {
+        if (phoneInput.hasAttribute('aria-invalid') && !phoneError()) setFieldError(phoneInput, '');
+      });
+
       form?.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (btn.disabled) return;
+        setFieldError(nameInput, nameError());
+        setFieldError(phoneInput, phoneError());
+        const firstInvalid = form.querySelector<HTMLInputElement>('[aria-invalid="true"]');
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return;
+        }
         btn.disabled = true;
         btn.textContent = 'Отправляем...';
         errorMsg.hidden = true;
 
         const data = {
-          name: (document.getElementById('name') as HTMLInputElement).value,
-          phone: (document.getElementById('phone') as HTMLInputElement).value,
+          name: nameInput.value.trim(),
+          phone: phoneInput.value.trim(),
           source: 'LP — 3 бесплатных сеанса подмышек',
           attribution: rememberLeadAttribution(),
         };
@@ -307,7 +344,17 @@ const METRIKA_ID = '52399276';
 
     <script>
       const reveal = (el) => el.classList.add('is-visible');
-      const revealItems = Array.from(document.querySelectorAll('[data-reveal]'));
+      // Safari на iPhone включает :active только при наличии обработчика касаний
+      document.addEventListener('touchstart', () => {}, { passive: true });
+
+      // Что уже в первом экране — показываем сразу, анимация только ниже по странице.
+      const revealItems = Array.from(document.querySelectorAll('[data-reveal]')).filter((el) => {
+        if (el.getBoundingClientRect().top < window.innerHeight) {
+          el.classList.add('reveal-instant', 'is-visible');
+          return false;
+        }
+        return true;
+      });
       if ('IntersectionObserver' in window) {
         const revealObs = new IntersectionObserver(
           (entries) => {
@@ -550,6 +597,14 @@ const METRIKA_ID = '52399276';
   .lp-input:focus {
     border-color: var(--color-primary);
   }
+  .lp-input[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+  .lp-field-error {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-error);
+  }
   .lp-btn {
     position: relative;
     overflow: hidden;
@@ -601,9 +656,6 @@ const METRIKA_ID = '52399276';
   .lp-btn:hover {
     filter: brightness(1.06);
     box-shadow: 0 8px 22px rgba(100, 176, 199, 0.45);
-  }
-  .lp-btn:active {
-    transform: scale(0.98);
   }
   .lp-btn:disabled {
     opacity: 0.7;
