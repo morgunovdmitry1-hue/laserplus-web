@@ -5,8 +5,8 @@ author: 'Laser Plus'
 category: 'Сравнение'
 tags: ['Candela', 'DEKA', 'сравнение', 'выбор лазера', 'оборудование']
 excerpt: 'Чем отличаются два александритовых лазера Laser Plus: Candela GentleLase Pro на Красном проспекте и DEKA Motus AX на Сакко и Ванцетти. Что общего, где разница действительно важна и как выбрать филиал.'
-metaTitle: 'Candela GentleLase Pro и DEKA Motus AX: два александритовых лазера Laser Plus'
-metaDescription: 'Два александритовых лазера в клинике Laser Plus: Candela GentleLase Pro на Красном проспекте и DEKA Motus AX на Сакко и Ванцетти. Что общего, чем отличаются, как выбрать филиал.'
+metaTitle: 'Candela или DEKA: какой лазер лучше? | Laser Plus'
+metaDescription: 'Сравниваем Candela GentleLase Pro и DEKA Motus AX: способ обработки, охлаждение, фототипы и курс. Узнайте, что учитывать при выборе лазера в Laser Plus.'
 ---
 
 В сети Laser Plus работают два александритовых лазера. [Candela GentleLase Pro](/blog/candela-gentlelase-pro/) стоит на Красном проспекте, 94, [DEKA Motus AX](/blog/deka-motus-ax-moveo/) с технологией Moveo — на Сакко и Ванцетти, 25/1. Оба аппарата современные, оба с регистрационными удостоверениями Росздравнадзора, оба дают одинаково хороший результат.
