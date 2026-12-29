@@ -1,4 +1,5 @@
 // @ts-check
+import { inlinePromo } from './scripts/inline-promo.mjs';
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import preact from '@astrojs/preact';
@@ -9,6 +10,7 @@ export default defineConfig({
   server: { host: true },
   integrations: [
     preact({ compat: true }),
+    { name: 'inline-promo', hooks: { 'astro:build:done': inlinePromo } },
     sitemap({
       // Скрытые страницы не должны попадать в карту сайта.
       // /packages/ — абонементы, временно скрыты (у страницы также стоит noindex).
