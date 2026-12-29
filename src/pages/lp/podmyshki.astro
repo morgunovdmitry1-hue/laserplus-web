@@ -1,4 +1,5 @@
 ---
+import { SITE } from '../../consts';
 export const prerender = true;
 
 import '../../styles/global.css';
@@ -119,7 +120,7 @@ const METRIKA_ID = '52399276';
 
           <!-- Error -->
           <p class="lp-error" id="errorMsg" hidden>
-            Что-то пошло не так. Позвоните нам: <a href="tel:+79139177677">+7 (913) 917-76-77</a>
+            Что-то пошло не так. Позвоните нам: <a href={SITE.phoneHref}>{SITE.phoneLabel}</a>
           </p>
         </div>
       </div>
@@ -251,7 +252,7 @@ const METRIKA_ID = '52399276';
       <div class="lp-container">
         <p>© 2026 Laser Plus — сеть клиник лазерной эпиляции в Новосибирске</p>
         <p>
-          <a href="tel:+79139177677">+7 (913) 917-76-77</a> &nbsp;·&nbsp;
+          <a href={SITE.phoneHref}>{SITE.phoneLabel}</a> &nbsp;·&nbsp;
           <a href="/privacy/">Политика конфиденциальности</a>
         </p>
       </div>

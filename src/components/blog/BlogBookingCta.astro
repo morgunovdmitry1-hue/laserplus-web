@@ -38,7 +38,6 @@ const items = zones
   });
 const minFrom = items.length ? Math.min(...items.map((i) => i.from)) : null;
 const rub = (n: number) => n.toLocaleString('ru-RU') + ' ₽';
-const tel = '+' + SITE.phone.replace(/\D/g, '');
 ---
 
 {
@@ -75,8 +74,8 @@ const tel = '+' + SITE.phone.replace(/\D/g, '');
         <a href="/booking/" class="bcta-btn">
           Записаться онлайн
         </a>
-        <a href={`tel:${tel}`} class="bcta-phone">
-          {SITE.phone}
+        <a href={SITE.phoneHref} class="bcta-phone">
+          {SITE.phoneLabel}
         </a>
       </div>
       <p class="bcta-more">

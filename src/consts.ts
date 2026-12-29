@@ -1,9 +1,15 @@
+const phoneLabel = '8-383-299-76-77';
+const phone = '+7' + phoneLabel.replace(/\D/g, '').slice(1);
+
 export const SITE = {
   name: 'Laser Plus',
   url: 'https://laserplusnsk.ru',
   description:
     'Сеть клиник лазерной эпиляции в Новосибирске. Александритовый лазер Candela GentlePro, медицинская лицензия.',
-  phone: '+7-913-917-76-77',
+  phone,
+  phoneLabel,
+  phoneHref: 'tel:' + phone,
+  certificatesUrl: 'https://o7104.yclients.ru/certificates',
   email: 'info@laserplusnsk.ru',
   city: 'Новосибирск',
 } as const;
@@ -49,5 +55,6 @@ export const NAV_LINKS = [
   { href: '/before-after/', label: 'До/после' },
   { href: '/about/', label: 'О клинике' },
   { href: '/blog/', label: 'Блог' },
+  { href: SITE.certificatesUrl, label: 'Купить сертификат' },
   { href: '/contacts/', label: 'Контакты' },
 ] as const;

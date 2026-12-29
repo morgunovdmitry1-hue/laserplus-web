@@ -325,6 +325,15 @@ const menAlex = menItems.map(toAlex);
     </div>
   </section>
 
+  <section id="certificates" aria-labelledby="certificates-title">
+    <div class="container">
+      <div class="certificate-row">
+        <h2 id="certificates-title">Подарочный сертификат</h2>
+        <a href={SITE.certificatesUrl} class="btn-cta">Купить сертификат</a>
+      </div>
+    </div>
+  </section>
+
   <!-- Why Laser Plus -->
   <section class="why-section">
     <svg
@@ -1210,6 +1219,25 @@ const menAlex = menItems.map(toAlex);
     align-items: center;
     gap: 1.5rem;
     flex-wrap: wrap;
+  }
+
+  .certificate-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    padding-block: var(--space-12);
+    border-top: 1px solid var(--color-border);
+  }
+  .certificate-row h2 {
+    margin: 0;
+  }
+  .certificate-row .btn-cta {
+    background: var(--color-primary-dark);
+  }
+  .certificate-row .btn-cta:hover {
+    background: var(--color-text);
   }
 
   /* ── Why ── */
